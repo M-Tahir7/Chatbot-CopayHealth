@@ -1,99 +1,66 @@
-# 🤖 Health RAG Chatbot
+CopayHealth AI: Advanced RAG Payment Assistant
+An enterprise-grade Retrieval-Augmented Generation (RAG) system designed to assist patients with medical billing, payment plans, and financial troubleshooting. This project implements Advanced RAG patterns to ensure high precision and reliability in a healthcare-finance context.
 
-## ⚠️ IMPORTANT NOTES - READ BEFORE RUNNING
+🚀 Key Technical Features
+1. Two-Stage Retrieval (Recall & Precision)
+Unlike basic RAG systems that rely solely on vector similarity, this architecture uses a two-stage process:
 
-Everything is already configured and set up. The following API keys are already working:
-- **QDRANT_URL** = Vector Database URL (stores all document embeddings - do not change)
-- **GEMINI_API_KEY** = Used for creating embeddings (do not change)
-- **GROQ_API_KEY** = Used for generating answers (may need to refresh - see below)
+Stage 1 (Recall): Semantic search using Gemini-1.5-Embeddings and Qdrant Vector DB to find the top 5 relevant candidates.
 
-**You do NOT need to change anything — just run the commands below.**
+Stage 2 (Precision): A Llama-3.1-8B Reranker cross-references candidates against the query to select the absolute best context, drastically reducing hallucinations.
 
----
+2. Pattern-Based Semantic Chunking
+Recognizing that medical billing docs are often structured as FAQs and Scenarios, I implemented a custom RegEx-driven Chunking Engine:
 
-## 🚀 HOW TO RUN
+Preserves the integrity of Q&A pairs.
 
-### Step 1. Install dependencies
+Identifies and isolates Step-by-Step procedures and Scenario-based troubleshooting.
+
+Prevents context fragmentation that occurs with standard recursive character splitting.
+
+3. Production-Ready Backend
+Asynchronous Orchestration: Built with FastAPI and asyncio to handle concurrent embedding and retrieval tasks.
+
+Resilient API Logic: Built-in rate-limit management and intelligent pauses for high-volume data ingestion.
+
+Vector Cloud Integration: Uses Qdrant Cloud with a Cosine Distance metric for high-speed similarity matching.
+
+🛠 Tech Stack
+LLM: Llama-3.3-70B (via Groq)
+
+Embeddings: Gemini-Embedding-001
+
+Orchestration: Python, FastAPI
+
+Vector Database: Qdrant
+
+Reranker: Llama-3.1-8B
+
+📂 Project Structure
+Plaintext
+├── main.py              # FastAPI endpoints & RAG Orchestration
+├── services.py          # Embedding, Chunking, and Reranking logic
+├── requirements.txt     # Dependency management
+├── .env                 # Environment variables (Protected)
+└── .gitignore           # Security rules for sensitive data
+⚙️ Installation & Setup
+Clone the repository:
+
+Bash
+git clone https://github.com/M-Tahir7/Chatbot-CopayHealth.git
+Install dependencies:
+
+Bash
 pip install -r requirements.txt
+Configure Environment Variables:
+Create a .env file and add your keys:
 
-### Step 2 — Start Backend
-Open terminal in project folder and run:
-```bash
+Code snippet
+GEMINI_API_KEY=your_key
+GROQ_API_KEY=your_key
+QDRANT_URL=your_url
+QDRANT_API_KEY=your_key
+Run the API:
+
+Bash
 uvicorn main:app --reload
-```
-Backend will start at: `http://127.0.0.1:8000`
-
-### Step 3 — Start Frontend
-Open a NEW terminal and run:
-```bash
-cd frontend/UI
-streamlit run app.py --server.port 5403
-```
-Frontend will open at: `http://127.0.0.1:5403`
-
-### Step 4 — Open Browser
-Go to `http://127.0.0.1:5403` and start chatting! ✅
-
----
-
-## ⚠️ IF YOU GET TOKEN LIMIT ERROR
-
-If chatbot stops responding and shows error — this means Groq daily token limit is reached.
-
-**Fix (2 minutes):**
-1. Go to **https://console.groq.com**
-2. Sign up for free account
-3. Go to **API Keys** section
-4. Click **Create API Key**
-5. Copy the new key
-6. Open `.env` file in project folder
-7. Replace `GROQ_API_KEY` value with new key
-8. Restart backend: `uvicorn main:app --reload`
-9. Everything will work normally again ✅
-
----
-
-
-
-
-
-
-## 📁 Project Structure
-
-```
-DEMO BOT/
-├── main.py              ← FastAPI backend
-├── services.py          ← Embedding + chunking logic
-├── .env                 ← Your API keys 
-├── requirements.txt     ← Python dependencies
-├── README.md            ← This file
-└── frontend/
-    └── UI/
-        └── app.py       ← Streamlit chat interface
-```
-
----
-
-## 🔌 API Endpoints
-
-| Endpoint | Method | Description |
-|---|---|---|
-| `/load-and-chunk` | POST | Upload TXT file and get chunks |
-| `/embed-and-store` | POST | Embed chunks and store in Qdrant |
-| `/ask` | GET | Ask a question and get answer |
-
-## 🛠️ Tech Stack
-
-| Component | Technology |
-|---|---|
-| Backend | FastAPI |
-| Embeddings | Google Gemini (gemini-embedding-001) |
-| Vector Database | Qdrant Cloud |
-| LLM | Groq (llama-3.3-70b-versatile) |
-| Frontend | Streamlit |
-
----
-
-## 📞 Support
-
-If you face any issues during setup please contact .
